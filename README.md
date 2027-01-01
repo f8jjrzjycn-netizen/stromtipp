@@ -8,6 +8,8 @@ Adresse: `https://raw.githubusercontent.com/f8jjrzjycn-netizen/stromtipp/main/st
 
 Auf dem iPhone: Kalender öffnen, unten auf „Kalender“, dann „Hinzufügen“ und „Kalenderabonnement hinzufügen“. Adresse einfügen und abonnieren.
 
+Der Termin bringt einen Hinweis um 7 Uhr mit. Kommt er nicht, in der Kalender-App unter „Kalender“ auf das i neben „Strom-Sweetspot“ tippen und die Hinweise einschalten.
+
 ## So wird gerechnet
 
 1. Solar- und Windstrom der Region aus der Wettervorhersage des DWD an bis zu acht Punkten, dazu Biogas als fester Wert.

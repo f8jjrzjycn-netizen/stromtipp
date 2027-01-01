@@ -45,6 +45,7 @@ CO2_MIX_DE = 406                    # deutscher Strommix 2025, Climate Change 16
 CO2_OEKO_DE, CO2_REST_DE = 45, 850  # Annahme: passt bei 55 % Ökostrom zum Wert von 2025
 VON, BIS = 8, 22
 TAGE_IM_KALENDER = 30
+HINWEIS_UM = 7          # Uhrzeit, zu der das iPhone auf den Termin hinweist
 
 
 def hole(url, pausen=(5, 20, None)):
@@ -262,6 +263,8 @@ def auswerten(tag, tabelle, mit_mix, hinweise):
     # Deckt die Region alles selbst, steht der Anteil auch ohne den deutschen Mix fest
     oeko = round(best["oeko"]) if mit_mix or best["region"] >= 100 else None
     co2 = gramm(best["co2"])
+    if oeko is None:
+        hinweise = hinweise + ["Der deutsche Strommix für diesen Tag fehlt noch, deshalb ist der CO₂-Wert gröber geschätzt."]
     zeilen = [f"Strom-Sweetspot heute: {start}–{start + 1} Uhr" + (f", rund {oeko} % Ökostrom" if oeko is not None else ""),
               f"CO₂ in dieser Stunde: rund {co2} g pro kWh",
               f"Auch gut: {a}–{b + 1} Uhr",
@@ -273,7 +276,7 @@ def auswerten(tag, tabelle, mit_mix, hinweise):
             f", rund {round(mittel(schlecht, 3, 'oeko'))} % Ökostrom und {gramm(mittel(schlecht, 3, 'co2'))} g CO₂ pro kWh"
             if mit_mix else ""))
     else:
-        zeilen.append("Der Unterschied ist heute klein, Verschieben lohnt sich kaum.")
+        zeilen.append("Der Unterschied zwischen den Stunden ist klein, Verschieben lohnt sich kaum.")
     return dict(datum=str(tag), start=start, ende=start + 1, oeko=oeko, co2=co2,
                 region=round(best["region"]), gut_von=a, gut_bis=b + 1,
                 meiden_von=schlecht if lohnt else None, meiden_bis=schlecht + 3 if lohnt else None,
@@ -308,7 +311,9 @@ def termin(ergebnis):
               f"DTSTAMP:{datetime.now(timezone.utc):%Y%m%dT%H%M%SZ}",
               f"DTSTART:{utc(ergebnis['start'])}", f"DTEND:{utc(ergebnis['ende'])}",
               f"SUMMARY:{text(titel)}", f"DESCRIPTION:{text(chr(10).join(ergebnis['nachricht'][1:]))}",
-              "TRANSP:TRANSPARENT", "END:VEVENT"]
+              "TRANSP:TRANSPARENT",
+              "BEGIN:VALARM", "ACTION:DISPLAY", f"DESCRIPTION:{text(titel)}",
+              f"TRIGGER:-PT{(ergebnis['start'] - HINWEIS_UM) * 60}M", "END:VALARM", "END:VEVENT"]
     return "\r\n".join(map(falte, zeilen))
 
 
@@ -346,13 +351,12 @@ def main():
     except Exception as f:
         print("Verbrauch:", f, file=sys.stderr)
         last = [55] * 24
-        hinweise.append("Der Verbrauch ist heute nur geschätzt.")
+        hinweise.append("Der Verbrauch der Region ist nur geschätzt.")
     try:
         mix = deutscher_mix(tag)
     except Exception as f:
         print("Deutscher Mix:", f, file=sys.stderr)
         mix = None
-        hinweise.append("Der deutsche Strommix war heute nicht abrufbar.")
     tabelle = rechne(tag, stationen, last, mix)
     ergebnis = auswerten(tag, tabelle, mix is not None, hinweise)
     ergebnis["stand"] = jetzt.isoformat(timespec="minutes")
