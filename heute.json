@@ -2,14 +2,17 @@
  "datum": "2027-01-02",
  "start": 11,
  "ende": 12,
- "oeko": null,
+ "oeko": 100,
+ "co2": 50,
  "region": 173,
  "gut_von": 8,
  "gut_bis": 15,
  "meiden_von": 18,
  "meiden_bis": 21,
+ "co2_meiden": null,
  "nachricht": [
-  "Strom-Sweetspot heute: 11–12 Uhr",
+  "Strom-Sweetspot heute: 11–12 Uhr, rund 100 % Ökostrom",
+  "CO₂ in dieser Stunde: rund 50 g pro kWh",
   "Auch gut: 8–15 Uhr",
   "Region im Sweetspot: 173 % des eigenen Verbrauchs (Wind 40 %, Sonne 46 %, Biogas 14 %)",
   "Meiden: 18–21 Uhr",
@@ -23,7 +26,8 @@
    "biogas": 169,
    "verbrauch": 614,
    "region": 140,
-   "oeko": 100
+   "oeko": 100,
+   "co2": 44
   },
   {
    "stunde": 1,
@@ -32,7 +36,8 @@
    "biogas": 169,
    "verbrauch": 587,
    "region": 146,
-   "oeko": 100
+   "oeko": 100,
+   "co2": 44
   },
   {
    "stunde": 2,
@@ -41,7 +46,8 @@
    "biogas": 169,
    "verbrauch": 573,
    "region": 150,
-   "oeko": 100
+   "oeko": 100,
+   "co2": 44
   },
   {
    "stunde": 3,
@@ -50,7 +56,8 @@
    "biogas": 169,
    "verbrauch": 565,
    "region": 152,
-   "oeko": 100
+   "oeko": 100,
+   "co2": 44
   },
   {
    "stunde": 4,
@@ -59,7 +66,8 @@
    "biogas": 169,
    "verbrauch": 564,
    "region": 152,
-   "oeko": 100
+   "oeko": 100,
+   "co2": 44
   },
   {
    "stunde": 5,
@@ -68,7 +76,8 @@
    "biogas": 169,
    "verbrauch": 561,
    "region": 153,
-   "oeko": 100
+   "oeko": 100,
+   "co2": 44
   },
   {
    "stunde": 6,
@@ -77,7 +86,8 @@
    "biogas": 169,
    "verbrauch": 557,
    "region": 153,
-   "oeko": 100
+   "oeko": 100,
+   "co2": 44
   },
   {
    "stunde": 7,
@@ -86,7 +96,8 @@
    "biogas": 169,
    "verbrauch": 578,
    "region": 147,
-   "oeko": 100
+   "oeko": 100,
+   "co2": 44
   },
   {
    "stunde": 8,
@@ -95,7 +106,8 @@
    "biogas": 169,
    "verbrauch": 618,
    "region": 141,
-   "oeko": 100
+   "oeko": 100,
+   "co2": 45
   },
   {
    "stunde": 9,
@@ -104,7 +116,8 @@
    "biogas": 169,
    "verbrauch": 656,
    "region": 141,
-   "oeko": 100
+   "oeko": 100,
+   "co2": 49
   },
   {
    "stunde": 10,
@@ -113,7 +126,8 @@
    "biogas": 169,
    "verbrauch": 690,
    "region": 157,
-   "oeko": 100
+   "oeko": 100,
+   "co2": 52
   },
   {
    "stunde": 11,
@@ -122,7 +136,8 @@
    "biogas": 169,
    "verbrauch": 710,
    "region": 173,
-   "oeko": 100
+   "oeko": 100,
+   "co2": 54
   },
   {
    "stunde": 12,
@@ -131,7 +146,8 @@
    "biogas": 169,
    "verbrauch": 705,
    "region": 173,
-   "oeko": 100
+   "oeko": 100,
+   "co2": 56
   },
   {
    "stunde": 13,
@@ -140,7 +156,8 @@
    "biogas": 169,
    "verbrauch": 692,
    "region": 159,
-   "oeko": 100
+   "oeko": 100,
+   "co2": 58
   },
   {
    "stunde": 14,
@@ -149,7 +166,8 @@
    "biogas": 169,
    "verbrauch": 679,
    "region": 123,
-   "oeko": 100
+   "oeko": 100,
+   "co2": 64
   },
   {
    "stunde": 15,
@@ -158,7 +176,8 @@
    "biogas": 169,
    "verbrauch": 679,
    "region": 81,
-   "oeko": 90
+   "oeko": 90,
+   "co2": 138
   },
   {
    "stunde": 16,
@@ -167,7 +186,8 @@
    "biogas": 169,
    "verbrauch": 698,
    "region": 51,
-   "oeko": 76
+   "oeko": 76,
+   "co2": 240
   },
   {
    "stunde": 17,
@@ -176,7 +196,8 @@
    "biogas": 169,
    "verbrauch": 719,
    "region": 39,
-   "oeko": 69
+   "oeko": 69,
+   "co2": 287
   },
   {
    "stunde": 18,
@@ -185,7 +206,8 @@
    "biogas": 169,
    "verbrauch": 722,
    "region": 36,
-   "oeko": 68
+   "oeko": 68,
+   "co2": 299
   },
   {
    "stunde": 19,
@@ -194,7 +216,8 @@
    "biogas": 169,
    "verbrauch": 708,
    "region": 34,
-   "oeko": 67
+   "oeko": 67,
+   "co2": 306
   },
   {
    "stunde": 20,
@@ -203,7 +226,8 @@
    "biogas": 169,
    "verbrauch": 685,
    "region": 35,
-   "oeko": 68
+   "oeko": 68,
+   "co2": 302
   },
   {
    "stunde": 21,
@@ -212,7 +236,8 @@
    "biogas": 169,
    "verbrauch": 665,
    "region": 37,
-   "oeko": 68
+   "oeko": 68,
+   "co2": 296
   },
   {
    "stunde": 22,
@@ -221,7 +246,8 @@
    "biogas": 169,
    "verbrauch": 651,
    "region": 36,
-   "oeko": 68
+   "oeko": 68,
+   "co2": 302
   },
   {
    "stunde": 23,
@@ -230,9 +256,10 @@
    "biogas": 169,
    "verbrauch": 627,
    "region": 37,
-   "oeko": 68
+   "oeko": 68,
+   "co2": 299
   }
  ],
- "stand": "2027-01-01T18:08+01:00",
+ "stand": "2027-01-01T18:22+01:00",
  "wetterstationen": 8
 }
