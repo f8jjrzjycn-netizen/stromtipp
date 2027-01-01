@@ -16,7 +16,7 @@ Auf dem iPhone: Kalender öffnen, unten auf „Kalender“, dann „Hinzufügen�
 
 Die Uhrzeiten sind verlässlicher als die Prozentwerte: Gemessene Live-Werte der Region fließen nicht ein.
 
-GitHub startet `stromtipp.py` jeden Morgen automatisch. Das Ergebnis steht in `strom.ics` und `heute.json`.
+GitHub startet `stromtipp.py` automatisch: abends für den nächsten Tag und morgens zweimal mit der neuesten Vorhersage. Das Ergebnis steht in `strom.ics` und `heute.json`.
 
 ## Quellen
 

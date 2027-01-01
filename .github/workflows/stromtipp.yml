@@ -2,6 +2,7 @@ name: Stromtipp
 
 on:
   schedule:
+    - cron: "41 18 * * *"  # 19:41 Uhr im Winter, 20:41 Uhr im Sommer, für den nächsten Tag
     - cron: "41 3 * * *"   # 4:41 Uhr im Winter, 5:41 Uhr im Sommer
     - cron: "41 4 * * *"   # 5:41 Uhr im Winter, 6:41 Uhr im Sommer
   workflow_dispatch:

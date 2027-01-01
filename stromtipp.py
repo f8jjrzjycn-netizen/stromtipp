@@ -15,7 +15,7 @@ import re
 import sys
 import time
 import urllib.request
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
@@ -42,9 +42,9 @@ VON, BIS = 8, 22
 TAGE_IM_KALENDER = 30
 
 
-def hole(url):
-    """Lädt JSON, mit zwei weiteren Versuchen."""
-    for pause in (5, 20, None):
+def hole(url, pausen=(5, 20, None)):
+    """Lädt JSON. Nach jeder Pause folgt ein weiterer Versuch, None beendet."""
+    for pause in pausen:
         try:
             anfrage = urllib.request.Request(url, headers={"User-Agent": "stromtipp (privates Kalenderabo)"})
             with urllib.request.urlopen(anfrage, timeout=40) as antwort:
@@ -117,16 +117,43 @@ def verbrauch(tag):
 
 
 def deutscher_mix(tag):
-    """Anteil erneuerbarer Energien an der Last in Deutschland je Stunde in Prozent."""
-    d = hole("https://api.energy-charts.info/signal?country=de")
-    werte = {z: a for z, a in zip(d["unix_seconds"], d["share"]) if a is not None}
-    reihe = []
-    for z in stunden(tag):
-        viertel = [a for t, a in werte.items() if z <= t < z + 3600]
-        if not viertel:
-            raise RuntimeError("Prognose für den Tag fehlt noch")
-        reihe.append(min(100, max(0, sum(viertel) / len(viertel))))
-    return reihe
+    """Anteil erneuerbarer Energien an der Last in Deutschland je Stunde in Prozent.
+
+    Energy-Charts (Fraunhofer ISE): zuerst die freien Datendateien der Stromampel, dann die API.
+    """
+    ordner = "https://www.energy-charts.info/charts/consumption_advice/data/de"
+
+    def tagesdatei():
+        reihen = hole(f"{ordner}/day_{tag:%Y_%m_%d}.json", (5, None))
+        werte = {}
+        for art in ("actual", "forecast"):       # die Prognose ergänzt die gemessenen Werte
+            for reihe in reihen:
+                if reihe.get("taskFlag") == art:
+                    werte.update((z // 1000, a) for z, a in zip(reihen[0]["xAxisValues"], reihe["data"]) if a is not None)
+        return werte
+
+    def prognosedatei():
+        reihe = hole(f"{ordner}/ren_share_prognosis.json", (5, None))[0]
+        return {z // 1000: a for z, a in zip(reihe["xAxisValues"], reihe["data"]) if a is not None}
+
+    def schnittstelle():
+        d = hole("https://api.energy-charts.info/signal?country=de", (None,))
+        return {z: a for z, a in zip(d["unix_seconds"], d["share"]) if a is not None}
+
+    fehler = []
+    for quelle in (tagesdatei, prognosedatei, schnittstelle):
+        try:
+            werte, reihe = quelle(), []
+            for z in stunden(tag):
+                stunde = [a for t, a in werte.items() if z <= t < z + 3600]
+                if not stunde:
+                    raise RuntimeError("Prognose für den Tag fehlt noch")
+                reihe.append(min(100, max(0, sum(stunde) / len(stunde))))
+            print("Deutscher Mix aus:", quelle.__name__, file=sys.stderr)
+            return reihe
+        except Exception as f:
+            fehler.append(f"{quelle.__name__}: {f}")
+    raise RuntimeError(" | ".join(fehler))
 
 
 # ---------------------------------------------------------------- Rechenmodell
@@ -276,7 +303,10 @@ def schreibe_kalender(pfad, ergebnis, tag):
 
 def main():
     jetzt = datetime.now(BERLIN)
-    tag = jetzt.date() + timedelta(days=1 if jetzt.hour >= 18 else 0)   # abends schon für morgen
+    if len(sys.argv) > 1:
+        tag = date.fromisoformat(sys.argv[1])
+    else:
+        tag = jetzt.date() + timedelta(days=1 if jetzt.hour >= 18 else 0)   # abends schon für morgen
     hinweise = []
     stationen, luecken = wetter(tag)
     for l in luecken:
