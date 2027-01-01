@@ -38,6 +38,11 @@ SPITZE_DE = 76          # GW, Höchstlast in Deutschland
 BIOGAS_AUSLASTUNG = .45
 NABENHOEHE = 130        # m
 SCHNEE_AUF_MODULEN = .5
+# Treibhausgase in g CO2-Äquivalent je kWh, mit Vorketten (Herstellung der Anlagen, Brennstoffe)
+CO2_SOLAR, CO2_WIND = 56, 18        # Umweltbundesamt, Climate Change 62/2026
+CO2_BIOGAS = 150                    # Annahme: je nach Einsatzstoff -27 (Gülle) bis 195 (Energiepflanzen), gleiche Quelle
+CO2_MIX_DE = 406                    # deutscher Strommix 2025, Climate Change 16/2026
+CO2_OEKO_DE, CO2_REST_DE = 45, 850  # Annahme: passt bei 55 % Ökostrom zum Wert von 2025
 VON, BIS = 8, 22
 TAGE_IM_KALENDER = 30
 
@@ -212,8 +217,14 @@ def windleistung(v10, stunde):
     return .88 * sum(g * kurve(max(0, nabe + d)) for d, g in ((-2, .1), (-1, .2), (0, .4), (1, .2), (2, .1)))
 
 
+def co2_deutschland(anteil):
+    """CO2-Wert des deutschen Mix aus dem Ökostrom-Anteil (0 bis 1). Etwas fossiler Strom läuft immer mit."""
+    fossil = max(1 - anteil, .1)
+    return (1 - fossil) * CO2_OEKO_DE + fossil * CO2_REST_DE
+
+
 def rechne(tag, stationen, last, mix):
-    """Je Stunde: Erzeugung, Verbrauch, Deckung der Region und Ökostrom-Anteil."""
+    """Je Stunde: Erzeugung, Verbrauch, Deckung der Region, Ökostrom-Anteil und CO2-Wert."""
     tabelle = []
     for h, z in enumerate(stunden(tag)):
         mitte, n = z + 1800, len(stationen)
@@ -223,14 +234,21 @@ def rechne(tag, stationen, last, mix):
         bio = BIOGAS * BIOGAS_AUSLASTUNG
         bedarf = last[h] / SPITZE_DE * SPITZE_REGION
         deckung = (solar + wind + bio) / bedarf
-        oeko = 100 * min(deckung, 1) + max(0, 1 - deckung) * (mix[h] if mix else 50)
-        tabelle.append(dict(stunde=h, solar=solar, wind=wind, biogas=bio, verbrauch=bedarf, region=100 * deckung, oeko=oeko))
+        eigen = min(deckung, 1)
+        oeko = 100 * eigen + (1 - eigen) * (mix[h] if mix else 50)
+        co2 = (eigen * (solar * CO2_SOLAR + wind * CO2_WIND + bio * CO2_BIOGAS) / (solar + wind + bio)
+               + (1 - eigen) * (co2_deutschland(mix[h] / 100) if mix else CO2_MIX_DE))
+        tabelle.append(dict(stunde=h, solar=solar, wind=wind, biogas=bio, verbrauch=bedarf,
+                            region=100 * deckung, oeko=oeko, co2=co2))
     return tabelle
 
 
-def auswerten(tag, tabelle, mit_prozent, hinweise):
+def auswerten(tag, tabelle, mit_mix, hinweise):
     def mittel(h, n, feld):
         return sum(x[feld] for x in tabelle[h:h + n]) / n
+
+    def gramm(wert):
+        return 10 * round(wert / 10)
     start = max(range(VON, BIS), key=lambda h: (round(tabelle[h]["oeko"]), tabelle[h]["region"]))
     schlecht = min(range(VON, BIS), key=lambda h: (round(mittel(h, 3, "oeko")), mittel(h, 3, "region")))
     best = tabelle[start]
@@ -241,21 +259,25 @@ def auswerten(tag, tabelle, mit_prozent, hinweise):
     while b + 1 in gut:
         b += 1
     erzeugt = best["solar"] + best["wind"] + best["biogas"]
-
-    def prozent(wert):
-        return f", rund {round(wert)} % Ökostrom" if mit_prozent else ""
-    zeilen = [f"Strom-Sweetspot heute: {start}–{start + 1} Uhr{prozent(best['oeko'])}",
+    # Deckt die Region alles selbst, steht der Anteil auch ohne den deutschen Mix fest
+    oeko = round(best["oeko"]) if mit_mix or best["region"] >= 100 else None
+    co2 = gramm(best["co2"])
+    zeilen = [f"Strom-Sweetspot heute: {start}–{start + 1} Uhr" + (f", rund {oeko} % Ökostrom" if oeko is not None else ""),
+              f"CO₂ in dieser Stunde: rund {co2} g pro kWh",
               f"Auch gut: {a}–{b + 1} Uhr",
               f"Region im Sweetspot: {round(best['region'])} % des eigenen Verbrauchs (Wind {round(100 * best['wind'] / erzeugt)} %, "
               f"Sonne {round(100 * best['solar'] / erzeugt)} %, Biogas {round(100 * best['biogas'] / erzeugt)} %)"]
     lohnt = best["oeko"] - mittel(schlecht, 3, "oeko") >= 8
     if lohnt:
-        zeilen.append(f"Meiden: {schlecht}–{schlecht + 3} Uhr{prozent(mittel(schlecht, 3, 'oeko'))}")
+        zeilen.append(f"Meiden: {schlecht}–{schlecht + 3} Uhr" + (
+            f", rund {round(mittel(schlecht, 3, 'oeko'))} % Ökostrom und {gramm(mittel(schlecht, 3, 'co2'))} g CO₂ pro kWh"
+            if mit_mix else ""))
     else:
         zeilen.append("Der Unterschied ist heute klein, Verschieben lohnt sich kaum.")
-    return dict(datum=str(tag), start=start, ende=start + 1, oeko=round(best["oeko"]) if mit_prozent else None,
+    return dict(datum=str(tag), start=start, ende=start + 1, oeko=oeko, co2=co2,
                 region=round(best["region"]), gut_von=a, gut_bis=b + 1,
                 meiden_von=schlecht if lohnt else None, meiden_bis=schlecht + 3 if lohnt else None,
+                co2_meiden=gramm(mittel(schlecht, 3, "co2")) if lohnt and mit_mix else None,
                 nachricht=zeilen + hinweise,
                 stunden=[{k: round(v) for k, v in x.items()} for x in tabelle])
 
@@ -280,7 +302,8 @@ def termin(ergebnis):
 
     def text(s):
         return s.replace("\\", "\\\\").replace(";", "\\;").replace(",", "\\,").replace("\n", "\\n")
-    titel = "Strom-Sweetspot" + (f": rund {ergebnis['oeko']} % Ökostrom" if ergebnis["oeko"] is not None else "")
+    titel = f"Strom-Sweetspot: ca. {ergebnis['co2']} g CO₂/kWh" + (
+        f", {ergebnis['oeko']} % Öko" if ergebnis["oeko"] is not None else "")
     zeilen = ["BEGIN:VEVENT", f"UID:strom-sweetspot-{ergebnis['datum']}@stromtipp",
               f"DTSTAMP:{datetime.now(timezone.utc):%Y%m%dT%H%M%SZ}",
               f"DTSTART:{utc(ergebnis['start'])}", f"DTEND:{utc(ergebnis['ende'])}",
@@ -338,7 +361,7 @@ def main():
     schreibe_kalender(ORDNER / "strom.ics", ergebnis, tag)
     for x in tabelle:
         print("{stunde:02d} Uhr  Solar {solar:5.0f}  Wind {wind:4.0f}  Biogas {biogas:4.0f}  Verbrauch {verbrauch:4.0f}  "
-              "Region {region:4.0f} %  Öko {oeko:3.0f} %".format(**x))
+              "Region {region:4.0f} %  Öko {oeko:3.0f} %  CO2 {co2:3.0f} g".format(**x))
     print("\n" + "\n".join(ergebnis["nachricht"]))
 
 
