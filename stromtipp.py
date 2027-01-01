@@ -1,0 +1,313 @@
+#!/usr/bin/env python3
+"""Stromtipp
+
+Findet die Stunde zwischen 8 und 22 Uhr, in der der Strom im westlichen
+Mittelfranken am klimafreundlichsten ist. Schreibt sie als Kalenderabo
+(strom.ics) und als heute.json.
+
+Rechenweg: Solar- und Windstrom der Region aus der Wettervorhersage des DWD,
+dazu Biogas, verglichen mit dem geschätzten Verbrauch der Region. Was fehlt,
+kommt aus dem deutschen Strommix. Braucht nur Python, keine Zugangsdaten.
+"""
+import json
+import math
+import re
+import sys
+import time
+import urllib.request
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+from zoneinfo import ZoneInfo
+
+ORDNER = Path(__file__).resolve().parent
+BERLIN = ZoneInfo("Europe/Berlin")
+
+# Wetterpunkte im Netzgebiet (Breite, Länge)
+PUNKTE = [(49.29, 10.79), (49.38, 10.18), (49.55, 10.50), (49.03, 10.97),
+          (49.50, 11.06), (49.66, 10.16), (48.89, 11.18), (49.11, 10.75)]
+LAT, LON = 49.35, 10.65
+
+# Anlagen im Netzgebiet in MW, Netzausbauplan 2026 der N-ERGIE Netz (Entwurf), Bestand 2025
+SOLAR_DACH, SOLAR_FREI, WIND, BIOGAS = 1757, 2110, 783, 375
+# Ausrichtung der Dächer: (Anteil, Neigung, Azimut), Süd = 0, Ost = -90, West = 90
+DAECHER = [(.40, 35, 0), (.15, 30, -90), (.15, 30, 90), (.30, 10, 0)]
+FREIFLAECHE = [(1, 22, 0)]
+# Annahmen
+SPITZE_REGION = 1100    # MW, Höchstlast der Region
+SPITZE_DE = 76          # GW, Höchstlast in Deutschland
+BIOGAS_AUSLASTUNG = .45
+NABENHOEHE = 130        # m
+SCHNEE_AUF_MODULEN = .5
+VON, BIS = 8, 22
+TAGE_IM_KALENDER = 30
+
+
+def hole(url):
+    """Lädt JSON, mit zwei weiteren Versuchen."""
+    for pause in (5, 20, None):
+        try:
+            anfrage = urllib.request.Request(url, headers={"User-Agent": "stromtipp (privates Kalenderabo)"})
+            with urllib.request.urlopen(anfrage, timeout=40) as antwort:
+                return json.load(antwort)
+        except Exception as fehler:
+            if pause is None:
+                raise RuntimeError(f"{url}: {fehler}") from fehler
+            time.sleep(pause)
+
+
+def stunden(tag):
+    """Beginn der 24 Stunden eines Tages in Berlin als Unix-Zeit."""
+    return [int(datetime(tag.year, tag.month, tag.day, h, tzinfo=BERLIN).timestamp()) for h in range(24)]
+
+
+# ---------------------------------------------------------------- Daten holen
+
+def wetter(tag):
+    """Je Wetterstation 24 Einträge mit Strahlung (W/m2), Wind (m/s), Temperatur, Schneelage."""
+    stationen, fehler = {}, []
+    for lat, lon in PUNKTE:
+        try:
+            d = hole(f"https://api.brightsky.dev/weather?lat={lat}&lon={lon}"
+                     f"&date={tag - timedelta(days=1)}&last_date={tag + timedelta(days=2)}&tz=UTC")
+            werte = {int(datetime.fromisoformat(w["timestamp"]).timestamp()): w for w in d["weather"]}
+            reihe, schnee = [], False
+            zeiten = stunden(tag)
+            # Schneelage ab dem Vortag verfolgen: Schneefall bei Frost bleibt liegen, über 2 Grad taut er
+            lage = {}
+            for z in sorted(werte):
+                t = werte[z].get("temperature")
+                if t is not None and t > 2:
+                    schnee = False
+                elif werte[z].get("condition") == "snow" and (t is None or t <= 0.5):
+                    schnee = True
+                lage[z] = schnee
+            for h, z in enumerate(zeiten):
+                w = werte[z + 3600]              # Werte gelten für die Stunde davor
+                if w.get("wind_speed") is None or (w.get("solar") is None and 7 <= h <= 17):
+                    raise ValueError(f"Lücke um {h} Uhr")
+                reihe.append(dict(solar=(w.get("solar") or 0) * 1000, wind=w["wind_speed"] / 3.6,
+                                  temp=w.get("temperature") if w.get("temperature") is not None else 8,
+                                  schnee=lage[z + 3600]))
+            stationen[werte[zeiten[12] + 3600].get("source_id", (lat, lon))] = reihe
+        except Exception as f:
+            fehler.append(f"{lat},{lon}: {f}")
+    if len(stationen) < 2:
+        raise RuntimeError("Zu wenig Wetterdaten. " + " | ".join(fehler))
+    return list(stationen.values()), fehler
+
+
+def verbrauch(tag):
+    """Verbrauchsprognose Deutschland in GW (SMARD), sonst gleicher Wochentag davor."""
+    basis = "https://www.smard.de/app/chart_data/411/DE"
+    wochen = sorted(hole(f"{basis}/index_hour.json")["timestamps"])
+    dateien = {}
+    for zurueck in (0, 7, 14):
+        reihe = []
+        for z in stunden(tag - timedelta(days=zurueck)):
+            woche = max((w for w in wochen if w <= z * 1000), default=None)
+            if woche is not None and woche not in dateien:
+                try:
+                    dateien[woche] = dict(map(tuple, hole(f"{basis}/411_DE_hour_{woche}.json")["series"]))
+                except RuntimeError:
+                    dateien[woche] = {}
+            reihe.append(dateien.get(woche, {}).get(z * 1000))
+        if all(w is not None for w in reihe) and all(25000 < w < 100000 for w in reihe):
+            return [w / 1000 for w in reihe], zurueck
+    raise RuntimeError("keine Verbrauchsdaten")
+
+
+def deutscher_mix(tag):
+    """Anteil erneuerbarer Energien an der Last in Deutschland je Stunde in Prozent."""
+    d = hole("https://api.energy-charts.info/signal?country=de")
+    werte = {z: a for z, a in zip(d["unix_seconds"], d["share"]) if a is not None}
+    reihe = []
+    for z in stunden(tag):
+        viertel = [a for t, a in werte.items() if z <= t < z + 3600]
+        if not viertel:
+            raise RuntimeError("Prognose für den Tag fehlt noch")
+        reihe.append(min(100, max(0, sum(viertel) / len(viertel))))
+    return reihe
+
+
+# ---------------------------------------------------------------- Rechenmodell
+
+def einstrahlung(ghi, zeit, neigung, azimut):
+    """Strahlung auf einer geneigten Fläche aus der Globalstrahlung (Erbs, isotrop)."""
+    if ghi <= 0:
+        return 0.0
+    t = datetime.fromtimestamp(zeit, timezone.utc)
+    n = t.timetuple().tm_yday
+    b = 2 * math.pi * (n - 81) / 364
+    zeitgleichung = 9.87 * math.sin(2 * b) - 7.53 * math.cos(b) - 1.5 * math.sin(b)
+    dek = math.radians(23.45 * math.sin(2 * math.pi * (284 + n) / 365))
+    w = math.radians(15 * (t.hour + t.minute / 60 + LON / 15 + zeitgleichung / 60 - 12))
+    la, ne, az = math.radians(LAT), math.radians(neigung), math.radians(azimut)
+    hoehe = max(math.sin(la) * math.sin(dek) + math.cos(la) * math.cos(dek) * math.cos(w), .03)
+    k = min(ghi / (1361 * (1 + .033 * math.cos(2 * math.pi * n / 365)) * hoehe), 1)
+    if k <= .22:
+        diffus = 1 - .09 * k
+    elif k <= .8:
+        diffus = .9511 - .1604 * k + 4.388 * k**2 - 16.638 * k**3 + 12.336 * k**4
+    else:
+        diffus = .165
+    einfall = (math.sin(dek) * math.sin(la) * math.cos(ne)
+               - math.sin(dek) * math.cos(la) * math.sin(ne) * math.cos(az)
+               + math.cos(dek) * math.cos(la) * math.cos(ne) * math.cos(w)
+               + math.cos(dek) * math.sin(la) * math.sin(ne) * math.cos(az) * math.cos(w)
+               + math.cos(dek) * math.sin(ne) * math.sin(az) * math.sin(w))
+    direkt = (1 - diffus) * ghi * min(max(einfall, 0) / max(hoehe, .087), 6)
+    return direkt + diffus * ghi * (1 + math.cos(ne)) / 2 + ghi * .1 * (1 - math.cos(ne))
+
+
+def solarleistung(w, zeit, flaechen):
+    """Leistung je installiertem Watt, mit Temperatureinfluss und Wechselrichtergrenze."""
+    summe = 0
+    for anteil, neigung, azimut in flaechen:
+        g = einstrahlung(w["solar"], zeit, neigung, azimut)
+        zelle = w["temp"] + .03 * g
+        summe += anteil * min(g / 1000 * .88 * (1 - .004 * (zelle - 25)), .8)
+    return summe * (SCHNEE_AUF_MODULEN if w["schnee"] else 1)
+
+
+KENNLINIE = [(0, 0), (3, 0), (4, .03), (5, .08), (6, .15), (7, .25), (8, .39), (9, .55), (10, .72),
+             (11, .86), (12, .94), (13, .98), (14, 1), (25, 1), (25.1, 0), (80, 0)]
+
+
+def windleistung(v10, stunde):
+    """Auslastung eines Windparks aus dem Wind in 10 m Höhe."""
+    nabe = v10 * (NABENHOEHE / 10) ** (.17 if 9 <= stunde < 16 else .22)
+
+    def kurve(v):
+        for (a, x), (b, y) in zip(KENNLINIE, KENNLINIE[1:]):
+            if a <= v <= b:
+                return x + (y - x) * (v - a) / (b - a)
+        return 0
+    return .88 * sum(g * kurve(max(0, nabe + d)) for d, g in ((-2, .1), (-1, .2), (0, .4), (1, .2), (2, .1)))
+
+
+def rechne(tag, stationen, last, mix):
+    """Je Stunde: Erzeugung, Verbrauch, Deckung der Region und Ökostrom-Anteil."""
+    tabelle = []
+    for h, z in enumerate(stunden(tag)):
+        mitte, n = z + 1800, len(stationen)
+        solar = sum(SOLAR_FREI * solarleistung(s[h], mitte, FREIFLAECHE)
+                    + SOLAR_DACH * solarleistung(s[h], mitte, DAECHER) for s in stationen) / n
+        wind = sum(WIND * windleistung(s[h]["wind"], h) for s in stationen) / n
+        bio = BIOGAS * BIOGAS_AUSLASTUNG
+        bedarf = last[h] / SPITZE_DE * SPITZE_REGION
+        deckung = (solar + wind + bio) / bedarf
+        oeko = 100 * min(deckung, 1) + max(0, 1 - deckung) * (mix[h] if mix else 50)
+        tabelle.append(dict(stunde=h, solar=solar, wind=wind, biogas=bio, verbrauch=bedarf, region=100 * deckung, oeko=oeko))
+    return tabelle
+
+
+def auswerten(tag, tabelle, mit_prozent, hinweise):
+    def mittel(h, n, feld):
+        return sum(x[feld] for x in tabelle[h:h + n]) / n
+    start = max(range(VON, BIS), key=lambda h: (round(tabelle[h]["oeko"]), tabelle[h]["region"]))
+    schlecht = min(range(VON, BIS), key=lambda h: (round(mittel(h, 3, "oeko")), mittel(h, 3, "region")))
+    best = tabelle[start]
+    gut = [x["stunde"] for x in tabelle[VON:] if x["oeko"] >= best["oeko"] - 5]
+    a = b = start
+    while a - 1 in gut:
+        a -= 1
+    while b + 1 in gut:
+        b += 1
+    erzeugt = best["solar"] + best["wind"] + best["biogas"]
+
+    def prozent(wert):
+        return f", rund {round(wert)} % Ökostrom" if mit_prozent else ""
+    zeilen = [f"Strom-Sweetspot heute: {start}–{start + 1} Uhr{prozent(best['oeko'])}",
+              f"Auch gut: {a}–{b + 1} Uhr",
+              f"Region im Sweetspot: {round(best['region'])} % des eigenen Verbrauchs (Wind {round(100 * best['wind'] / erzeugt)} %, "
+              f"Sonne {round(100 * best['solar'] / erzeugt)} %, Biogas {round(100 * best['biogas'] / erzeugt)} %)",
+              f"Meiden: {schlecht}–{schlecht + 3} Uhr{prozent(mittel(schlecht, 3, 'oeko'))}"]
+    if best["oeko"] - mittel(schlecht, 3, "oeko") < 8:
+        zeilen.append("Der Unterschied ist heute klein, Verschieben lohnt sich kaum.")
+    return dict(datum=str(tag), start=start, ende=start + 1, oeko=round(best["oeko"]) if mit_prozent else None,
+                region=round(best["region"]), gut_von=a, gut_bis=b + 1, meiden_von=schlecht, meiden_bis=schlecht + 3,
+                nachricht=zeilen + hinweise,
+                stunden=[{k: round(v) for k, v in x.items()} for x in tabelle])
+
+
+# ---------------------------------------------------------------- Kalender
+
+def falte(zeile):
+    """iCalendar-Zeilen dürfen höchstens 75 Byte lang sein."""
+    aus, n = b"", 0
+    for zeichen in zeile:
+        b = zeichen.encode()
+        if n + len(b) > 73:
+            aus, n = aus + b"\r\n ", 1
+        aus, n = aus + b, n + len(b)
+    return aus.decode()
+
+
+def termin(ergebnis):
+    def utc(stunde):
+        t = datetime.fromisoformat(ergebnis["datum"]).replace(hour=stunde % 24, tzinfo=BERLIN) + timedelta(days=stunde // 24)
+        return t.astimezone(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+
+    def text(s):
+        return s.replace("\\", "\\\\").replace(";", "\\;").replace(",", "\\,").replace("\n", "\\n")
+    titel = "Strom-Sweetspot" + (f": rund {ergebnis['oeko']} % Ökostrom" if ergebnis["oeko"] is not None else "")
+    zeilen = ["BEGIN:VEVENT", f"UID:strom-sweetspot-{ergebnis['datum']}@stromtipp",
+              f"DTSTAMP:{datetime.now(timezone.utc):%Y%m%dT%H%M%SZ}",
+              f"DTSTART:{utc(ergebnis['start'])}", f"DTEND:{utc(ergebnis['ende'])}",
+              f"SUMMARY:{text(titel)}", f"DESCRIPTION:{text(chr(10).join(ergebnis['nachricht'][1:]))}",
+              "TRANSP:TRANSPARENT", "END:VEVENT"]
+    return "\r\n".join(map(falte, zeilen))
+
+
+def schreibe_kalender(pfad, ergebnis, tag):
+    """Ersetzt den Termin des Tages und behält die letzten Wochen."""
+    alt = pfad.read_bytes().decode() if pfad.exists() else ""
+    termine = {}
+    for block in re.findall(r"BEGIN:VEVENT.*?END:VEVENT", alt, re.S):
+        d = re.search(r"UID:strom-sweetspot-(\d{4}-\d\d-\d\d)@", block)
+        if d and datetime.fromisoformat(d[1]).date() >= tag - timedelta(days=TAGE_IM_KALENDER):
+            termine[d[1]] = block
+    termine[ergebnis["datum"]] = termin(ergebnis)
+    kopf = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Stromtipp//DE", "CALSCALE:GREGORIAN", "METHOD:PUBLISH",
+            "X-WR-CALNAME:Strom-Sweetspot", "X-WR-TIMEZONE:Europe/Berlin",
+            "REFRESH-INTERVAL;VALUE=DURATION:PT1H", "X-PUBLISHED-TTL:PT1H"]
+    pfad.write_bytes("\r\n".join(kopf + [termine[k] for k in sorted(termine)] + ["END:VCALENDAR", ""]).encode())
+
+
+def main():
+    jetzt = datetime.now(BERLIN)
+    tag = jetzt.date() + timedelta(days=1 if jetzt.hour >= 18 else 0)   # abends schon für morgen
+    hinweise = []
+    stationen, luecken = wetter(tag)
+    for l in luecken:
+        print("Wetterpunkt übersprungen:", l, file=sys.stderr)
+    if any(s[h]["schnee"] for s in stationen for h in range(9, 16)):
+        hinweise.append("Schnee auf den Solarmodulen ist grob eingerechnet.")
+    try:
+        last, zurueck = verbrauch(tag)
+        if zurueck:
+            print(f"Verbrauch von vor {zurueck} Tagen genommen", file=sys.stderr)
+    except Exception as f:
+        print("Verbrauch:", f, file=sys.stderr)
+        last = [55] * 24
+        hinweise.append("Der Verbrauch ist heute nur geschätzt.")
+    try:
+        mix = deutscher_mix(tag)
+    except Exception as f:
+        print("Deutscher Mix:", f, file=sys.stderr)
+        mix = None
+        hinweise.append("Der deutsche Strommix war heute nicht abrufbar.")
+    tabelle = rechne(tag, stationen, last, mix)
+    ergebnis = auswerten(tag, tabelle, mix is not None, hinweise)
+    ergebnis["stand"] = jetzt.isoformat(timespec="minutes")
+    ergebnis["wetterstationen"] = len(stationen)
+    (ORDNER / "heute.json").write_text(json.dumps(ergebnis, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    schreibe_kalender(ORDNER / "strom.ics", ergebnis, tag)
+    for x in tabelle:
+        print("{stunde:02d} Uhr  Solar {solar:5.0f}  Wind {wind:4.0f}  Biogas {biogas:4.0f}  Verbrauch {verbrauch:4.0f}  "
+              "Region {region:4.0f} %  Öko {oeko:3.0f} %".format(**x))
+    print("\n" + "\n".join(ergebnis["nachricht"]))
+
+
+if __name__ == "__main__":
+    main()
