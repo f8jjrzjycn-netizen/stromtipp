@@ -247,12 +247,15 @@ def auswerten(tag, tabelle, mit_prozent, hinweise):
     zeilen = [f"Strom-Sweetspot heute: {start}–{start + 1} Uhr{prozent(best['oeko'])}",
               f"Auch gut: {a}–{b + 1} Uhr",
               f"Region im Sweetspot: {round(best['region'])} % des eigenen Verbrauchs (Wind {round(100 * best['wind'] / erzeugt)} %, "
-              f"Sonne {round(100 * best['solar'] / erzeugt)} %, Biogas {round(100 * best['biogas'] / erzeugt)} %)",
-              f"Meiden: {schlecht}–{schlecht + 3} Uhr{prozent(mittel(schlecht, 3, 'oeko'))}"]
-    if best["oeko"] - mittel(schlecht, 3, "oeko") < 8:
+              f"Sonne {round(100 * best['solar'] / erzeugt)} %, Biogas {round(100 * best['biogas'] / erzeugt)} %)"]
+    lohnt = best["oeko"] - mittel(schlecht, 3, "oeko") >= 8
+    if lohnt:
+        zeilen.append(f"Meiden: {schlecht}–{schlecht + 3} Uhr{prozent(mittel(schlecht, 3, 'oeko'))}")
+    else:
         zeilen.append("Der Unterschied ist heute klein, Verschieben lohnt sich kaum.")
     return dict(datum=str(tag), start=start, ende=start + 1, oeko=round(best["oeko"]) if mit_prozent else None,
-                region=round(best["region"]), gut_von=a, gut_bis=b + 1, meiden_von=schlecht, meiden_bis=schlecht + 3,
+                region=round(best["region"]), gut_von=a, gut_bis=b + 1,
+                meiden_von=schlecht if lohnt else None, meiden_bis=schlecht + 3 if lohnt else None,
                 nachricht=zeilen + hinweise,
                 stunden=[{k: round(v) for k, v in x.items()} for x in tabelle])
 
