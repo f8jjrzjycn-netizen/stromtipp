@@ -9,14 +9,18 @@ REFRESH-INTERVAL;VALUE=DURATION:PT1H
 X-PUBLISHED-TTL:PT1H
 BEGIN:VEVENT
 UID:strom-sweetspot-2027-01-02@stromtipp
-DTSTAMP:20270101T172231Z
+DTSTAMP:20270101T172843Z
 DTSTART:20270102T100000Z
 DTEND:20270102T110000Z
 SUMMARY:Strom-Sweetspot: ca. 50 g CO₂/kWh\, 100 % Öko
 DESCRIPTION:CO₂ in dieser Stunde: rund 50 g pro kWh\nAuch gut: 8–15 U
  hr\nRegion im Sweetspot: 173 % des eigenen Verbrauchs (Wind 40 %\, Sonne
-  46 %\, Biogas 14 %)\nMeiden: 18–21 Uhr\nDer deutsche Strommix war heu
- te nicht abrufbar.
+  46 %\, Biogas 14 %)\nMeiden: 18–21 Uhr
 TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Strom-Sweetspot: ca. 50 g CO₂/kWh\, 100 % Öko
+TRIGGER:-PT240M
+END:VALARM
 END:VEVENT
 END:VCALENDAR
