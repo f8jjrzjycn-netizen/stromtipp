@@ -4,7 +4,7 @@
  "ende": 13,
  "oeko": 100,
  "co2": 60,
- "region": 168,
+ "region": 173,
  "gut_von": 8,
  "gut_bis": 15,
  "meiden_von": 19,
@@ -14,7 +14,7 @@
   "Strom-Sweetspot heute: 12–13 Uhr, rund 100 % Ökostrom",
   "CO₂ in dieser Stunde: rund 60 g pro kWh",
   "Auch gut: 8–15 Uhr",
-  "Region im Sweetspot: 168 % des eigenen Verbrauchs (Wind 35 %, Sonne 51 %, Biogas 14 %)",
+  "Region im Sweetspot: 173 % des eigenen Verbrauchs (Wind 35 %, Sonne 51 %, Biogas 14 %)",
   "Meiden: 19–22 Uhr, rund 73 % Ökostrom und 280 g CO₂ pro kWh"
  ],
  "stunden": [
@@ -71,132 +71,132 @@
   {
    "stunde": 5,
    "solar": 0,
-   "wind": 677,
+   "wind": 640,
    "biogas": 169,
    "verbrauch": 561,
-   "region": 151,
+   "region": 144,
    "oeko": 100,
-   "co2": 44
+   "co2": 46
   },
   {
    "stunde": 6,
    "solar": 0,
-   "wind": 676,
+   "wind": 634,
    "biogas": 169,
    "verbrauch": 557,
-   "region": 152,
+   "region": 144,
    "oeko": 100,
-   "co2": 44
+   "co2": 46
   },
   {
    "stunde": 7,
    "solar": 0,
-   "wind": 668,
+   "wind": 597,
    "biogas": 169,
    "verbrauch": 578,
-   "region": 145,
+   "region": 133,
    "oeko": 100,
-   "co2": 45
+   "co2": 47
   },
   {
    "stunde": 8,
    "solar": 26,
-   "wind": 660,
+   "wind": 627,
    "biogas": 169,
    "verbrauch": 618,
-   "region": 138,
+   "region": 133,
    "oeko": 100,
-   "co2": 45
+   "co2": 46
   },
   {
    "stunde": 9,
-   "solar": 160,
-   "wind": 545,
+   "solar": 161,
+   "wind": 525,
    "biogas": 169,
    "verbrauch": 656,
-   "region": 133,
+   "region": 130,
    "oeko": 100,
-   "co2": 50
+   "co2": 51
   },
   {
    "stunde": 10,
-   "solar": 353,
+   "solar": 358,
    "wind": 492,
    "biogas": 169,
    "verbrauch": 690,
-   "region": 147,
+   "region": 148,
    "oeko": 100,
    "co2": 53
   },
   {
    "stunde": 11,
-   "solar": 530,
-   "wind": 484,
+   "solar": 548,
+   "wind": 474,
    "biogas": 169,
    "verbrauch": 710,
-   "region": 167,
+   "region": 168,
    "oeko": 100,
    "co2": 54
   },
   {
    "stunde": 12,
-   "solar": 600,
-   "wind": 416,
+   "solar": 622,
+   "wind": 426,
    "biogas": 169,
    "verbrauch": 705,
-   "region": 168,
+   "region": 173,
    "oeko": 100,
    "co2": 56
   },
   {
    "stunde": 13,
-   "solar": 545,
+   "solar": 573,
    "wind": 377,
    "biogas": 169,
    "verbrauch": 692,
-   "region": 158,
+   "region": 162,
    "oeko": 100,
    "co2": 57
   },
   {
    "stunde": 14,
-   "solar": 416,
-   "wind": 248,
+   "solar": 437,
+   "wind": 238,
    "biogas": 169,
    "verbrauch": 679,
-   "region": 123,
+   "region": 124,
    "oeko": 100,
    "co2": 64
   },
   {
    "stunde": 15,
-   "solar": 216,
-   "wind": 152,
+   "solar": 234,
+   "wind": 145,
    "biogas": 169,
    "verbrauch": 679,
-   "region": 79,
-   "oeko": 92,
-   "co2": 132
+   "region": 81,
+   "oeko": 93,
+   "co2": 128
   },
   {
    "stunde": 16,
-   "solar": 38,
+   "solar": 42,
    "wind": 137,
    "biogas": 169,
    "verbrauch": 698,
-   "region": 49,
+   "region": 50,
    "oeko": 78,
-   "co2": 243
+   "co2": 241
   },
   {
    "stunde": 17,
    "solar": 0,
-   "wind": 125,
+   "wind": 117,
    "biogas": 169,
    "verbrauch": 719,
-   "region": 41,
-   "oeko": 74,
-   "co2": 275
+   "region": 40,
+   "oeko": 73,
+   "co2": 279
   },
   {
    "stunde": 18,
@@ -211,32 +211,32 @@
   {
    "stunde": 19,
    "solar": 0,
-   "wind": 85,
+   "wind": 90,
    "biogas": 169,
    "verbrauch": 708,
-   "region": 36,
-   "oeko": 72,
-   "co2": 289
+   "region": 37,
+   "oeko": 73,
+   "co2": 286
   },
   {
    "stunde": 20,
    "solar": 0,
-   "wind": 81,
+   "wind": 74,
    "biogas": 169,
    "verbrauch": 685,
-   "region": 36,
-   "oeko": 74,
-   "co2": 279
+   "region": 35,
+   "oeko": 73,
+   "co2": 283
   },
   {
    "stunde": 21,
    "solar": 0,
-   "wind": 72,
+   "wind": 76,
    "biogas": 169,
    "verbrauch": 665,
-   "region": 36,
+   "region": 37,
    "oeko": 74,
-   "co2": 278
+   "co2": 275
   },
   {
    "stunde": 22,
@@ -259,6 +259,6 @@
    "co2": 260
   }
  ],
- "stand": "2027-01-02T06:20+01:00",
+ "stand": "2027-01-02T08:56+01:00",
  "wetterstationen": 8
 }
