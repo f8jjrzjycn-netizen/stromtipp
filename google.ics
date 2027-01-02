@@ -26,16 +26,34 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:strom-sweetspot-2027-01-03@stromtipp
-DTSTAMP:20270102T075911Z
+DTSTAMP:20270102T191754Z
 DTSTART:20270103T110000Z
 DTEND:20270103T120000Z
+SUMMARY:Strom-Sweetspot: ca. 80 g CO₂/kWh\, 98 % Öko
+DESCRIPTION:CO₂ in dieser Stunde: rund 80 g pro kWh\nAuch gut: 11–14 
+ Uhr\nRegion im Sweetspot: 96 % des eigenen Verbrauchs (Wind 20 %\, Sonne
+  57 %\, Biogas 24 %)\nMeiden: 17–20 Uhr\, rund 62 % Ökostrom und 370 
+ g CO₂ pro kWh\nSchnee auf den Solarmodulen ist grob eingerechnet.\nVor
+ hersage vom 2.1.\, 20:17 Uhr
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Strom-Sweetspot: ca. 80 g CO₂/kWh\, 98 % Öko
+TRIGGER:-PT300M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:strom-sweetspot-2027-01-04@stromtipp
+DTSTAMP:20270102T191754Z
+DTSTART:20270104T110000Z
+DTEND:20270104T120000Z
 SUMMARY:Strom-Sweetspot: ca. 110 g CO₂/kWh
 DESCRIPTION:CO₂ in dieser Stunde: rund 110 g pro kWh\nAuch gut: 11–14
-  Uhr\nRegion im Sweetspot: 89 % des eigenen Verbrauchs (Wind 18 %\, Sonn
- e 56 %\, Biogas 25 %)\nMeiden: 19–22 Uhr\nSchnee auf den Solarmodulen 
- ist grob eingerechnet.\nDer deutsche Strommix für diesen Tag fehlt noch
- \, deshalb ist der CO₂-Wert gröber geschätzt.\nVorhersage vom 2.1.\,
-  08:58 Uhr
+  Uhr\nRegion im Sweetspot: 91 % des eigenen Verbrauchs (Wind 2 %\, Sonne
+  77 %\, Biogas 21 %)\nMeiden: 17–20 Uhr\nSchnee auf den Solarmodulen i
+ st grob eingerechnet.\nDer deutsche Strommix für diesen Tag fehlt noch\
+ , deshalb ist der CO₂-Wert gröber geschätzt.\nVorhersage vom 2.1.\, 
+ 20:17 Uhr
 TRANSP:TRANSPARENT
 BEGIN:VALARM
 ACTION:DISPLAY
@@ -44,17 +62,17 @@ TRIGGER:-PT300M
 END:VALARM
 END:VEVENT
 BEGIN:VEVENT
-UID:strom-sweetspot-2027-01-04@stromtipp
-DTSTAMP:20270102T075911Z
-DTSTART:20270104T110000Z
-DTEND:20270104T120000Z
+UID:strom-sweetspot-2027-01-05@stromtipp
+DTSTAMP:20270102T191754Z
+DTSTART:20270105T110000Z
+DTEND:20270105T120000Z
 SUMMARY:Strom-Sweetspot: ca. 140 g CO₂/kWh
 DESCRIPTION:CO₂ in dieser Stunde: rund 140 g pro kWh\nAuch gut: 11–14
-  Uhr\nRegion im Sweetspot: 81 % des eigenen Verbrauchs (Wind 4 %\, Sonne
-  73 %\, Biogas 23 %)\nMeiden: 17–20 Uhr\nSchnee auf den Solarmodulen i
- st grob eingerechnet.\nDer deutsche Strommix für diesen Tag fehlt noch\
- , deshalb ist der CO₂-Wert gröber geschätzt.\nVorhersage vom 2.1.\, 
- 08:58 Uhr
+  Uhr\nRegion im Sweetspot: 80 % des eigenen Verbrauchs (Wind 10 %\, Sonn
+ e 66 %\, Biogas 25 %)\nMeiden: 17–20 Uhr\nSchnee auf den Solarmodulen 
+ ist grob eingerechnet.\nDer deutsche Strommix für diesen Tag fehlt noch
+ \, deshalb ist der CO₂-Wert gröber geschätzt.\nVorhersage vom 2.1.\,
+  20:17 Uhr
 TRANSP:TRANSPARENT
 BEGIN:VALARM
 ACTION:DISPLAY
@@ -63,21 +81,21 @@ TRIGGER:-PT300M
 END:VALARM
 END:VEVENT
 BEGIN:VEVENT
-UID:strom-sweetspot-2027-01-05@stromtipp
-DTSTAMP:20270102T075911Z
-DTSTART:20270105T110000Z
-DTEND:20270105T120000Z
-SUMMARY:Strom-Sweetspot: ca. 140 g CO₂/kWh
-DESCRIPTION:CO₂ in dieser Stunde: rund 140 g pro kWh\nAuch gut: 11–14
-  Uhr\nRegion im Sweetspot: 81 % des eigenen Verbrauchs (Wind 8 %\, Sonne
-  68 %\, Biogas 24 %)\nMeiden: 17–20 Uhr\nSchnee auf den Solarmodulen i
- st grob eingerechnet.\nDer deutsche Strommix für diesen Tag fehlt noch\
- , deshalb ist der CO₂-Wert gröber geschätzt.\nVorhersage vom 2.1.\, 
- 08:58 Uhr
+UID:strom-sweetspot-2027-01-06@stromtipp
+DTSTAMP:20270102T191754Z
+DTSTART:20270106T110000Z
+DTEND:20270106T120000Z
+SUMMARY:Strom-Sweetspot: ca. 110 g CO₂/kWh
+DESCRIPTION:CO₂ in dieser Stunde: rund 110 g pro kWh\nAuch gut: 12–15
+  Uhr\nRegion im Sweetspot: 85 % des eigenen Verbrauchs (Wind 35 %\, Sonn
+ e 42 %\, Biogas 23 %)\nMeiden: 16–19 Uhr\nSchnee auf den Solarmodulen 
+ ist grob eingerechnet.\nDer deutsche Strommix für diesen Tag fehlt noch
+ \, deshalb ist der CO₂-Wert gröber geschätzt.\nVorhersage vom 2.1.\,
+  20:17 Uhr
 TRANSP:TRANSPARENT
 BEGIN:VALARM
 ACTION:DISPLAY
-DESCRIPTION:Strom-Sweetspot: ca. 140 g CO₂/kWh
+DESCRIPTION:Strom-Sweetspot: ca. 110 g CO₂/kWh
 TRIGGER:-PT300M
 END:VALARM
 END:VEVENT

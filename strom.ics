@@ -24,4 +24,21 @@ DESCRIPTION:Strom-Sweetspot: ca. 60 g CO₂/kWh\, 100 % Öko
 TRIGGER:-PT300M
 END:VALARM
 END:VEVENT
+BEGIN:VEVENT
+UID:strom-sweetspot-2027-01-03@stromtipp
+DTSTAMP:20270102T191748Z
+DTSTART:20270103T110000Z
+DTEND:20270103T120000Z
+SUMMARY:Strom-Sweetspot: ca. 80 g CO₂/kWh\, 98 % Öko
+DESCRIPTION:CO₂ in dieser Stunde: rund 80 g pro kWh\nAuch gut: 11–14 
+ Uhr\nRegion im Sweetspot: 96 % des eigenen Verbrauchs (Wind 20 %\, Sonne
+  57 %\, Biogas 24 %)\nMeiden: 17–20 Uhr\, rund 62 % Ökostrom und 370 
+ g CO₂ pro kWh\nSchnee auf den Solarmodulen ist grob eingerechnet.
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Strom-Sweetspot: ca. 80 g CO₂/kWh\, 98 % Öko
+TRIGGER:-PT300M
+END:VALARM
+END:VEVENT
 END:VCALENDAR
