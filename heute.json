@@ -4,49 +4,49 @@
  "ende": 13,
  "oeko": 100,
  "co2": 60,
- "region": 173,
+ "region": 171,
  "gut_von": 8,
  "gut_bis": 15,
- "meiden_von": 18,
- "meiden_bis": 21,
- "co2_meiden": 290,
+ "meiden_von": 19,
+ "meiden_bis": 22,
+ "co2_meiden": 280,
  "nachricht": [
   "Strom-Sweetspot heute: 12–13 Uhr, rund 100 % Ökostrom",
   "CO₂ in dieser Stunde: rund 60 g pro kWh",
   "Auch gut: 8–15 Uhr",
-  "Region im Sweetspot: 173 % des eigenen Verbrauchs (Wind 35 %, Sonne 51 %, Biogas 14 %)",
-  "Meiden: 18–21 Uhr, rund 72 % Ökostrom und 290 g CO₂ pro kWh"
+  "Region im Sweetspot: 171 % des eigenen Verbrauchs (Wind 36 %, Sonne 50 %, Biogas 14 %)",
+  "Meiden: 19–22 Uhr, rund 73 % Ökostrom und 280 g CO₂ pro kWh"
  ],
  "stunden": [
   {
    "stunde": 0,
    "solar": 0,
-   "wind": 689,
+   "wind": 585,
    "biogas": 169,
    "verbrauch": 614,
-   "region": 140,
+   "region": 123,
    "oeko": 100,
-   "co2": 44
+   "co2": 48
   },
   {
    "stunde": 1,
    "solar": 0,
-   "wind": 689,
+   "wind": 637,
    "biogas": 169,
    "verbrauch": 587,
-   "region": 146,
+   "region": 137,
    "oeko": 100,
-   "co2": 44
+   "co2": 46
   },
   {
    "stunde": 2,
    "solar": 0,
-   "wind": 689,
+   "wind": 663,
    "biogas": 169,
    "verbrauch": 573,
-   "region": 150,
+   "region": 145,
    "oeko": 100,
-   "co2": 44
+   "co2": 45
   },
   {
    "stunde": 3,
@@ -61,204 +61,204 @@
   {
    "stunde": 4,
    "solar": 0,
-   "wind": 689,
+   "wind": 685,
    "biogas": 169,
    "verbrauch": 564,
-   "region": 152,
+   "region": 151,
    "oeko": 100,
    "co2": 44
   },
   {
    "stunde": 5,
    "solar": 0,
-   "wind": 689,
+   "wind": 686,
    "biogas": 169,
    "verbrauch": 561,
-   "region": 153,
+   "region": 152,
    "oeko": 100,
    "co2": 44
   },
   {
    "stunde": 6,
    "solar": 0,
-   "wind": 686,
+   "wind": 676,
    "biogas": 169,
    "verbrauch": 557,
-   "region": 153,
+   "region": 152,
    "oeko": 100,
    "co2": 44
   },
   {
    "stunde": 7,
    "solar": 0,
-   "wind": 682,
+   "wind": 673,
    "biogas": 169,
    "verbrauch": 578,
-   "region": 147,
+   "region": 146,
    "oeko": 100,
    "co2": 44
   },
   {
    "stunde": 8,
-   "solar": 29,
-   "wind": 667,
+   "solar": 24,
+   "wind": 661,
    "biogas": 169,
    "verbrauch": 618,
-   "region": 140,
+   "region": 138,
    "oeko": 100,
    "co2": 45
   },
   {
    "stunde": 9,
-   "solar": 182,
-   "wind": 571,
+   "solar": 158,
+   "wind": 553,
    "biogas": 169,
    "verbrauch": 656,
-   "region": 140,
+   "region": 134,
    "oeko": 100,
    "co2": 50
   },
   {
    "stunde": 10,
-   "solar": 387,
-   "wind": 529,
+   "solar": 355,
+   "wind": 510,
    "biogas": 169,
    "verbrauch": 690,
-   "region": 157,
+   "region": 150,
    "oeko": 100,
-   "co2": 52
+   "co2": 53
   },
   {
    "stunde": 11,
-   "solar": 567,
-   "wind": 494,
+   "solar": 524,
+   "wind": 484,
    "biogas": 169,
    "verbrauch": 710,
-   "region": 173,
+   "region": 166,
    "oeko": 100,
    "co2": 54
   },
   {
    "stunde": 12,
-   "solar": 627,
-   "wind": 426,
+   "solar": 602,
+   "wind": 436,
    "biogas": 169,
    "verbrauch": 705,
-   "region": 173,
+   "region": 171,
    "oeko": 100,
-   "co2": 56
+   "co2": 55
   },
   {
    "stunde": 13,
-   "solar": 559,
-   "wind": 366,
+   "solar": 549,
+   "wind": 377,
    "biogas": 169,
    "verbrauch": 692,
    "region": 158,
    "oeko": 100,
-   "co2": 58
+   "co2": 57
   },
   {
    "stunde": 14,
-   "solar": 417,
-   "wind": 238,
+   "solar": 418,
+   "wind": 266,
    "biogas": 169,
    "verbrauch": 679,
-   "region": 121,
+   "region": 126,
    "oeko": 100,
-   "co2": 64
+   "co2": 63
   },
   {
    "stunde": 15,
    "solar": 212,
-   "wind": 158,
+   "wind": 151,
    "biogas": 169,
    "verbrauch": 679,
-   "region": 79,
+   "region": 78,
    "oeko": 92,
-   "co2": 132
+   "co2": 135
   },
   {
    "stunde": 16,
-   "solar": 37,
-   "wind": 150,
+   "solar": 38,
+   "wind": 137,
    "biogas": 169,
    "verbrauch": 698,
-   "region": 51,
-   "oeko": 79,
-   "co2": 236
+   "region": 49,
+   "oeko": 78,
+   "co2": 243
   },
   {
    "stunde": 17,
    "solar": 0,
-   "wind": 113,
+   "wind": 117,
    "biogas": 169,
    "verbrauch": 719,
-   "region": 39,
+   "region": 40,
    "oeko": 73,
-   "co2": 281
+   "co2": 279
   },
   {
    "stunde": 18,
    "solar": 0,
-   "wind": 88,
+   "wind": 103,
    "biogas": 169,
    "verbrauch": 722,
-   "region": 36,
+   "region": 38,
    "oeko": 72,
-   "co2": 296
+   "co2": 287
   },
   {
    "stunde": 19,
    "solar": 0,
-   "wind": 72,
+   "wind": 85,
    "biogas": 169,
    "verbrauch": 708,
-   "region": 34,
+   "region": 36,
    "oeko": 72,
-   "co2": 296
+   "co2": 289
   },
   {
    "stunde": 20,
    "solar": 0,
-   "wind": 72,
+   "wind": 74,
    "biogas": 169,
    "verbrauch": 685,
    "region": 35,
    "oeko": 73,
-   "co2": 284
+   "co2": 283
   },
   {
    "stunde": 21,
    "solar": 0,
-   "wind": 76,
+   "wind": 67,
    "biogas": 169,
    "verbrauch": 665,
-   "region": 37,
+   "region": 35,
    "oeko": 74,
-   "co2": 275
+   "co2": 280
   },
   {
    "stunde": 22,
    "solar": 0,
-   "wind": 62,
+   "wind": 72,
    "biogas": 169,
    "verbrauch": 651,
-   "region": 36,
-   "oeko": 74,
-   "co2": 276
+   "region": 37,
+   "oeko": 75,
+   "co2": 271
   },
   {
    "stunde": 23,
    "solar": 0,
-   "wind": 62,
+   "wind": 67,
    "biogas": 169,
    "verbrauch": 627,
-   "region": 37,
+   "region": 38,
    "oeko": 76,
-   "co2": 262
+   "co2": 260
   }
  ],
- "stand": "2027-01-01T20:23+01:00",
+ "stand": "2027-01-02T05:23+01:00",
  "wetterstationen": 8
 }
