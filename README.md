@@ -10,6 +10,12 @@ Auf dem iPhone: Kalender öffnen, unten auf „Kalender“, dann „Hinzufügen�
 
 Der Termin bringt einen Hinweis um 7 Uhr mit. Kommt er nicht, in der Kalender-App unter „Kalender“ auf das i neben „Strom-Sweetspot“ tippen und die Hinweise einschalten.
 
+Für **Google Kalender** gibt es eine eigene Datei mit drei Tagen Vorschau, weil Google Abos nur etwa einmal am Tag abruft. Am Computer diesen Link öffnen und bestätigen:
+
+`https://www.google.com/calendar/render?cid=webcal://raw.githubusercontent.com/f8jjrzjycn-netizen/stromtipp/main/google.ics`
+
+Den Hinweis um 7 Uhr übernimmt Google nicht, Benachrichtigungen lassen sich dort in den Einstellungen des Kalenders festlegen.
+
 ## So wird gerechnet
 
 1. Solar- und Windstrom der Region aus der Wettervorhersage des DWD an bis zu acht Punkten, dazu Biogas als fester Wert.
@@ -33,7 +39,7 @@ Für den zugekauften Teil gilt je Stunde der Ökostrom-Anteil in Deutschland: 45
 
 ## Automatik
 
-GitHub startet `stromtipp.py` automatisch: abends für den nächsten Tag und morgens zweimal mit der neuesten Vorhersage. Das Ergebnis steht in `strom.ics` und `heute.json`.
+GitHub startet `stromtipp.py` automatisch: abends für den nächsten Tag und morgens zweimal mit der neuesten Vorhersage. Das Ergebnis steht in `strom.ics`, `google.ics` und `heute.json`.
 
 ## Quellen
 

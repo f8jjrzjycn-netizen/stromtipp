@@ -3,7 +3,8 @@
 
 Findet die Stunde zwischen 8 und 22 Uhr, in der der Strom im westlichen
 Mittelfranken am klimafreundlichsten ist. Schreibt sie als Kalenderabo
-(strom.ics) und als heute.json.
+(strom.ics), als heute.json und mit drei Tagen Vorschau für Google Kalender
+(google.ics), weil Google Abos nur etwa einmal am Tag abruft.
 
 Rechenweg: Solar- und Windstrom der Region aus der Wettervorhersage des DWD,
 dazu Biogas, verglichen mit dem geschätzten Verbrauch der Region. Was fehlt,
@@ -46,6 +47,7 @@ CO2_OEKO_DE, CO2_REST_DE = 45, 850  # Annahme: passt bei 55 % Ökostrom zum Wert
 VON, BIS = 8, 22
 TAGE_IM_KALENDER = 30
 HINWEIS_UM = 7          # Uhrzeit, zu der das iPhone auf den Termin hinweist
+VORSCHAU_TAGE = 3       # zusätzliche Tage für Google Kalender
 
 
 def hole(url, pausen=(5, 20, None)):
@@ -68,18 +70,27 @@ def stunden(tag):
 
 # ---------------------------------------------------------------- Daten holen
 
-def wetter(tag):
-    """Je Wetterstation 24 Einträge mit Strahlung (W/m2), Wind (m/s), Temperatur, Schneelage."""
-    stationen, fehler = {}, []
+def lade_wetter(tag):
+    """Vorhersage aller Wetterpunkte vom Vortag bis zum letzten Vorschautag, nach Uhrzeit sortierbar."""
+    punkte, fehler = {}, []
     for lat, lon in PUNKTE:
         try:
             d = hole(f"https://api.brightsky.dev/weather?lat={lat}&lon={lon}"
-                     f"&date={tag - timedelta(days=1)}&last_date={tag + timedelta(days=2)}&tz=UTC")
-            werte = {int(datetime.fromisoformat(w["timestamp"]).timestamp()): w for w in d["weather"]}
-            reihe, schnee = [], False
-            zeiten = stunden(tag)
+                     f"&date={tag - timedelta(days=1)}&last_date={tag + timedelta(days=VORSCHAU_TAGE + 2)}&tz=UTC")
+            punkte[lat, lon] = {int(datetime.fromisoformat(w["timestamp"]).timestamp()): w for w in d["weather"]}
+        except Exception as f:
+            fehler.append(f"{lat},{lon}: {f}")
+    return punkte, fehler
+
+
+def wetter(tag, punkte):
+    """Je Wetterstation 24 Einträge mit Strahlung (W/m2), Wind (m/s), Temperatur, Schneelage."""
+    stationen, fehler = {}, []
+    zeiten = stunden(tag)
+    for (lat, lon), werte in punkte.items():
+        try:
             # Schneelage ab dem Vortag verfolgen: Schneefall bei Frost bleibt liegen, über 2 Grad taut er
-            lage = {}
+            reihe, lage, schnee = [], {}, False
             for z in sorted(werte):
                 t = werte[z].get("temperature")
                 if t is not None and t > 2:
@@ -89,17 +100,33 @@ def wetter(tag):
                 lage[z] = schnee
             for h, z in enumerate(zeiten):
                 w = werte[z + 3600]              # Werte gelten für die Stunde davor
-                if w.get("wind_speed") is None or (w.get("solar") is None and 7 <= h <= 17):
-                    raise ValueError(f"Lücke um {h} Uhr")
-                reihe.append(dict(solar=(w.get("solar") or 0) * 1000, wind=w["wind_speed"] / 3.6,
+                if w.get("wind_speed") is None:
+                    raise ValueError(f"kein Wind um {h} Uhr")
+                reihe.append(dict(solar=None if w.get("solar") is None else w["solar"] * 1000, wind=w["wind_speed"] / 3.6,
                                   temp=w.get("temperature") if w.get("temperature") is not None else 8,
                                   schnee=lage[z + 3600]))
             stationen[werte[zeiten[12] + 3600].get("source_id", (lat, lon))] = reihe
         except Exception as f:
-            fehler.append(f"{lat},{lon}: {f}")
+            fehler.append(f"{lat},{lon}: {type(f).__name__} {f}")
     if len(stationen) < 2:
         raise RuntimeError("Zu wenig Wetterdaten. " + " | ".join(fehler))
-    return list(stationen.values()), fehler
+    # Für vergangene Stunden melden viele Stationen keine Strahlung: Mittel der anderen, sonst der Nachbarstunden
+    reihen = list(stationen.values())
+    mittel = []
+    for h in range(24):
+        da = [r[h]["solar"] for r in reihen if r[h]["solar"] is not None]
+        mittel.append(sum(da) / len(da) if da else None)
+    for h in range(24):
+        ersatz = mittel[h]
+        if ersatz is None:
+            nachbarn = [mittel[n] for n in (h - 1, h + 1) if 0 <= n < 24 and mittel[n] is not None]
+            if not nachbarn and VON <= h <= 17:
+                raise RuntimeError(f"Keine Strahlungsdaten um {h} Uhr")
+            ersatz = sum(nachbarn) / len(nachbarn) if nachbarn else 0
+        for r in reihen:
+            if r[h]["solar"] is None:
+                r[h]["solar"] = ersatz
+    return reihen, fehler
 
 
 def verbrauch(tag):
@@ -298,7 +325,7 @@ def falte(zeile):
     return aus.decode()
 
 
-def termin(ergebnis):
+def termin(ergebnis, stand=None):
     def utc(stunde):
         t = datetime.fromisoformat(ergebnis["datum"]).replace(hour=stunde % 24, tzinfo=BERLIN) + timedelta(days=stunde // 24)
         return t.astimezone(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
@@ -310,26 +337,52 @@ def termin(ergebnis):
     zeilen = ["BEGIN:VEVENT", f"UID:strom-sweetspot-{ergebnis['datum']}@stromtipp",
               f"DTSTAMP:{datetime.now(timezone.utc):%Y%m%dT%H%M%SZ}",
               f"DTSTART:{utc(ergebnis['start'])}", f"DTEND:{utc(ergebnis['ende'])}",
-              f"SUMMARY:{text(titel)}", f"DESCRIPTION:{text(chr(10).join(ergebnis['nachricht'][1:]))}",
+              f"SUMMARY:{text(titel)}", f"DESCRIPTION:{text(chr(10).join(ergebnis['nachricht'][1:] + ([stand] if stand else [])))}",
               "TRANSP:TRANSPARENT",
               "BEGIN:VALARM", "ACTION:DISPLAY", f"DESCRIPTION:{text(titel)}",
               f"TRIGGER:-PT{(ergebnis['start'] - HINWEIS_UM) * 60}M", "END:VALARM", "END:VEVENT"]
     return "\r\n".join(map(falte, zeilen))
 
 
-def schreibe_kalender(pfad, ergebnis, tag):
-    """Ersetzt den Termin des Tages und behält die letzten Wochen."""
+def schreibe_kalender(pfad, ergebnisse, tag, stand=None):
+    """Ersetzt die Termine der berechneten Tage und behält die letzten Wochen."""
     alt = pfad.read_bytes().decode() if pfad.exists() else ""
     termine = {}
     for block in re.findall(r"BEGIN:VEVENT.*?END:VEVENT", alt, re.S):
         d = re.search(r"UID:strom-sweetspot-(\d{4}-\d\d-\d\d)@", block)
         if d and datetime.fromisoformat(d[1]).date() >= tag - timedelta(days=TAGE_IM_KALENDER):
             termine[d[1]] = block
-    termine[ergebnis["datum"]] = termin(ergebnis)
+    for ergebnis in ergebnisse:
+        termine[ergebnis["datum"]] = termin(ergebnis, stand)
     kopf = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Stromtipp//DE", "CALSCALE:GREGORIAN", "METHOD:PUBLISH",
             "X-WR-CALNAME:Strom-Sweetspot", "X-WR-TIMEZONE:Europe/Berlin",
             "REFRESH-INTERVAL;VALUE=DURATION:PT1H", "X-PUBLISHED-TTL:PT1H"]
     pfad.write_bytes("\r\n".join(kopf + [termine[k] for k in sorted(termine)] + ["END:VCALENDAR", ""]).encode())
+
+
+def berechne(tag, punkte):
+    """Sweetspot eines Tages aus Wetter, Verbrauch und deutschem Mix."""
+    hinweise = []
+    stationen, luecken = wetter(tag, punkte)
+    for l in luecken:
+        print(tag, "Wetterpunkt übersprungen:", l, file=sys.stderr)
+    if any(s[h]["schnee"] for s in stationen for h in range(9, 16)):
+        hinweise.append("Schnee auf den Solarmodulen ist grob eingerechnet.")
+    try:
+        last, zurueck = verbrauch(tag)
+        if zurueck:
+            print(f"{tag} Verbrauch von vor {zurueck} Tagen genommen", file=sys.stderr)
+    except Exception as f:
+        print(tag, "Verbrauch:", f, file=sys.stderr)
+        last = [55] * 24
+        hinweise.append("Der Verbrauch der Region ist nur geschätzt.")
+    try:
+        mix = deutscher_mix(tag)
+    except Exception as f:
+        print(tag, "Deutscher Mix:", f, file=sys.stderr)
+        mix = None
+    tabelle = rechne(tag, stationen, last, mix)
+    return auswerten(tag, tabelle, mix is not None, hinweise), tabelle, len(stationen)
 
 
 def main():
@@ -338,35 +391,28 @@ def main():
         tag = date.fromisoformat(sys.argv[1])
     else:
         tag = jetzt.date() + timedelta(days=1 if jetzt.hour >= 18 else 0)   # abends schon für morgen
-    hinweise = []
-    stationen, luecken = wetter(tag)
-    for l in luecken:
-        print("Wetterpunkt übersprungen:", l, file=sys.stderr)
-    if any(s[h]["schnee"] for s in stationen for h in range(9, 16)):
-        hinweise.append("Schnee auf den Solarmodulen ist grob eingerechnet.")
-    try:
-        last, zurueck = verbrauch(tag)
-        if zurueck:
-            print(f"Verbrauch von vor {zurueck} Tagen genommen", file=sys.stderr)
-    except Exception as f:
-        print("Verbrauch:", f, file=sys.stderr)
-        last = [55] * 24
-        hinweise.append("Der Verbrauch der Region ist nur geschätzt.")
-    try:
-        mix = deutscher_mix(tag)
-    except Exception as f:
-        print("Deutscher Mix:", f, file=sys.stderr)
-        mix = None
-    tabelle = rechne(tag, stationen, last, mix)
-    ergebnis = auswerten(tag, tabelle, mix is not None, hinweise)
+    punkte, fehler = lade_wetter(tag)
+    for f in fehler:
+        print("Wetterpunkt nicht geladen:", f, file=sys.stderr)
+    ergebnis, tabelle, anzahl = berechne(tag, punkte)
     ergebnis["stand"] = jetzt.isoformat(timespec="minutes")
-    ergebnis["wetterstationen"] = len(stationen)
+    ergebnis["wetterstationen"] = anzahl
     (ORDNER / "heute.json").write_text(json.dumps(ergebnis, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
-    schreibe_kalender(ORDNER / "strom.ics", ergebnis, tag)
+    schreibe_kalender(ORDNER / "strom.ics", [ergebnis], tag)
     for x in tabelle:
         print("{stunde:02d} Uhr  Solar {solar:5.0f}  Wind {wind:4.0f}  Biogas {biogas:4.0f}  Verbrauch {verbrauch:4.0f}  "
               "Region {region:4.0f} %  Öko {oeko:3.0f} %  CO2 {co2:3.0f} g".format(**x))
     print("\n" + "\n".join(ergebnis["nachricht"]))
+
+    # Vorschau für Google Kalender. Fehlt ein späterer Tag, bleibt der Rest trotzdem gültig.
+    mehrere = [ergebnis]
+    for n in range(1, VORSCHAU_TAGE + 1):
+        try:
+            mehrere.append(berechne(tag + timedelta(days=n), punkte)[0])
+        except Exception as f:
+            print(tag + timedelta(days=n), "keine Vorschau:", f, file=sys.stderr)
+    schreibe_kalender(ORDNER / "google.ics", mehrere, tag, f"Vorhersage vom {jetzt.day}.{jetzt.month}., {jetzt:%H:%M} Uhr")
+    print("\nVorschau:", ", ".join(f"{e['datum']} {e['start']}–{e['ende']} Uhr ({e['co2']} g)" for e in mehrere))
 
 
 if __name__ == "__main__":
