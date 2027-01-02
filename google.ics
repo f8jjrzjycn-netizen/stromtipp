@@ -9,14 +9,14 @@ REFRESH-INTERVAL;VALUE=DURATION:PT1H
 X-PUBLISHED-TTL:PT1H
 BEGIN:VEVENT
 UID:strom-sweetspot-2027-01-02@stromtipp
-DTSTAMP:20270102T075810Z
+DTSTAMP:20270102T075911Z
 DTSTART:20270102T110000Z
 DTEND:20270102T120000Z
 SUMMARY:Strom-Sweetspot: ca. 60 g CO₂/kWh\, 100 % Öko
 DESCRIPTION:CO₂ in dieser Stunde: rund 60 g pro kWh\nAuch gut: 8–15 U
  hr\nRegion im Sweetspot: 173 % des eigenen Verbrauchs (Wind 35 %\, Sonne
   51 %\, Biogas 14 %)\nMeiden: 19–22 Uhr\, rund 73 % Ökostrom und 280 
- g CO₂ pro kWh\nVorhersage vom 2.1.\, 08:56 Uhr
+ g CO₂ pro kWh\nVorhersage vom 2.1.\, 08:58 Uhr
 TRANSP:TRANSPARENT
 BEGIN:VALARM
 ACTION:DISPLAY
@@ -26,7 +26,7 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:strom-sweetspot-2027-01-03@stromtipp
-DTSTAMP:20270102T075810Z
+DTSTAMP:20270102T075911Z
 DTSTART:20270103T110000Z
 DTEND:20270103T120000Z
 SUMMARY:Strom-Sweetspot: ca. 110 g CO₂/kWh
@@ -35,7 +35,7 @@ DESCRIPTION:CO₂ in dieser Stunde: rund 110 g pro kWh\nAuch gut: 11–14
  e 56 %\, Biogas 25 %)\nMeiden: 19–22 Uhr\nSchnee auf den Solarmodulen 
  ist grob eingerechnet.\nDer deutsche Strommix für diesen Tag fehlt noch
  \, deshalb ist der CO₂-Wert gröber geschätzt.\nVorhersage vom 2.1.\,
-  08:56 Uhr
+  08:58 Uhr
 TRANSP:TRANSPARENT
 BEGIN:VALARM
 ACTION:DISPLAY
@@ -45,7 +45,7 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:strom-sweetspot-2027-01-04@stromtipp
-DTSTAMP:20270102T075810Z
+DTSTAMP:20270102T075911Z
 DTSTART:20270104T110000Z
 DTEND:20270104T120000Z
 SUMMARY:Strom-Sweetspot: ca. 140 g CO₂/kWh
@@ -54,7 +54,7 @@ DESCRIPTION:CO₂ in dieser Stunde: rund 140 g pro kWh\nAuch gut: 11–14
   73 %\, Biogas 23 %)\nMeiden: 17–20 Uhr\nSchnee auf den Solarmodulen i
  st grob eingerechnet.\nDer deutsche Strommix für diesen Tag fehlt noch\
  , deshalb ist der CO₂-Wert gröber geschätzt.\nVorhersage vom 2.1.\, 
- 08:56 Uhr
+ 08:58 Uhr
 TRANSP:TRANSPARENT
 BEGIN:VALARM
 ACTION:DISPLAY
@@ -64,7 +64,7 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:strom-sweetspot-2027-01-05@stromtipp
-DTSTAMP:20270102T075810Z
+DTSTAMP:20270102T075911Z
 DTSTART:20270105T110000Z
 DTEND:20270105T120000Z
 SUMMARY:Strom-Sweetspot: ca. 140 g CO₂/kWh
@@ -73,7 +73,7 @@ DESCRIPTION:CO₂ in dieser Stunde: rund 140 g pro kWh\nAuch gut: 11–14
   68 %\, Biogas 24 %)\nMeiden: 17–20 Uhr\nSchnee auf den Solarmodulen i
  st grob eingerechnet.\nDer deutsche Strommix für diesen Tag fehlt noch\
  , deshalb ist der CO₂-Wert gröber geschätzt.\nVorhersage vom 2.1.\, 
- 08:56 Uhr
+ 08:58 Uhr
 TRANSP:TRANSPARENT
 BEGIN:VALARM
 ACTION:DISPLAY
