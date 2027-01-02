@@ -360,8 +360,8 @@ def schreibe_kalender(pfad, ergebnisse, tag, stand=None):
     pfad.write_bytes("\r\n".join(kopf + [termine[k] for k in sorted(termine)] + ["END:VCALENDAR", ""]).encode())
 
 
-def berechne(tag, punkte):
-    """Sweetspot eines Tages aus Wetter, Verbrauch und deutschem Mix."""
+def berechne(tag, punkte, mit_mix=True):
+    """Sweetspot eines Tages aus Wetter, Verbrauch und deutschem Mix (für Vorschautage gibt es den Mix noch nicht)."""
     hinweise = []
     stationen, luecken = wetter(tag, punkte)
     for l in luecken:
@@ -377,7 +377,7 @@ def berechne(tag, punkte):
         last = [55] * 24
         hinweise.append("Der Verbrauch der Region ist nur geschätzt.")
     try:
-        mix = deutscher_mix(tag)
+        mix = deutscher_mix(tag) if mit_mix else None
     except Exception as f:
         print(tag, "Deutscher Mix:", f, file=sys.stderr)
         mix = None
@@ -408,7 +408,7 @@ def main():
     mehrere = [ergebnis]
     for n in range(1, VORSCHAU_TAGE + 1):
         try:
-            mehrere.append(berechne(tag + timedelta(days=n), punkte)[0])
+            mehrere.append(berechne(tag + timedelta(days=n), punkte, mit_mix=False)[0])
         except Exception as f:
             print(tag + timedelta(days=n), "keine Vorschau:", f, file=sys.stderr)
     schreibe_kalender(ORDNER / "google.ics", mehrere, tag, f"Vorhersage vom {jetzt.day}.{jetzt.month}., {jetzt:%H:%M} Uhr")
